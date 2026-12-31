@@ -9,11 +9,15 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
+
     sources:
       - ContentView.swift
       - IPAMasterApp.swift
+
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ipamaster.app
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: IPA MASTER
