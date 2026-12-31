@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>IPA MASTER</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:#fff;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:650px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.icon{background:#315bff;padding:13px;border-radius:13px;font-size:24px}
+h1{font-size:22px;margin:0}
+.sub{color:#9baac2;font-size:12px;margin-top:5px}
+button,select{cursor:pointer}
+.lang{
+ background:#202e43;color:white;border:1px solid #40516c;
+ padding:10px;border-radius:9px
+}
+.hero{margin:45px 0 25px}
+.hero h2{font-size:30px;margin-bottom:10px}
+.hero p{color:#aab8d0;line-height:1.7}
+.card{
+ background:#151f30;border:1px solid #29384e;
+ border-radius:17px;padding:20px;margin:15px 0
+}
+label{display:block;margin-bottom:10px;font-weight:bold}
+input[type=file],input[type=password]{
+ width:100%;padding:13px;background:#202e43;
+ border:1px solid #40516c;border-radius:10px;color:white
+}
+input[type=password]{margin-top:10px}
+.primary{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ background:#315bff;color:white;font-size:16px;font-weight:bold;
+ margin-top:15px
+}
+.note{font-size:12px;color:#9baac2;line-height:1.7}
+#status{margin-top:15px;color:#a9c0ff;line-height:1.7}
+footer{text-align:center;color:#7889a3;margin-top:35px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div class="logo">
+  <div class="icon">📦</div>
+  <div>
+   <h1>IPA MASTER</h1>
+   <div class="sub">IPA Signing Platform</div>
+  </div>
+ </div>
+ <select class="lang" id="language" onchange="changeLang()">
+  <option value="ar">العربية</option>
+  <option value="en">English</option>
+ </select>
+</header>
+
+<section class="hero">
+ <h2 id="title">وقّع تطبيقاتك بسهولة</h2>
+ <p id="description">
+ ارفع ملف IPA وشهادتك الخاصة وملف التعريف لبدء تجهيز عملية التوقيع.
+ </p>
+</section>
+
+<div class="card">
+ <label id="ipaLabel">📁 ملف IPA</label>
+ <input type="file" id="ipa" accept=".ipa">
+</div>
+
+<div class="card">
+ <label id="certLabel">🔐 شهادة التوقيع P12</label>
+ <input type="file" id="cert" accept=".p12">
+ <input type="password" id="password" placeholder="كلمة مرور الشهادة">
+</div>
+
+<div class="card">
+ <label id="profileLabel">📄 Provisioning Profile</label>
+ <input type="file" id="profile" accept=".mobileprovision">
+</div>
+
+<button class="primary" id="sign" onclick="prepare()">
+ تجهيز الملفات
+</button>
+
+<div id="status"></div>
+
+<p class="note" id="notice">
+هذه نسخة أولية للواجهة فقط. لا يتم رفع الملفات أو توقيعها حالياً.
+لا تشارك شهادتك أو كلمة مرورها مع أي جهة غير موثوقة.
+</p>
+
+<footer>IPA MASTER © 2026</footer>
+</div>
+
+<script>
+const translations={
+ ar:{
+  title:"وقّع تطبيقاتك بسهولة",
+  description:"ارفع ملف IPA وشهادتك الخاصة وملف التعريف لبدء تجهيز عملية التوقيع.",
+  ipaLabel:"📁 ملف IPA",
+  certLabel:"🔐 شهادة التوقيع P12",
+  profileLabel:"📄 ملف Provisioning Profile",
+  password:"كلمة مرور الشهادة",
+  sign:"تجهيز الملفات",
+  notice:"هذه نسخة أولية للواجهة فقط. لا يتم رفع الملفات أو توقيعها حالياً. لا تشارك شهادتك أو كلمة مرورها مع أي جهة غير موثوقة.",
+  missing:"يرجى اختيار الملفات الثلاثة وإدخال كلمة المرور.",
+  ready:"تم اختيار الملفات بنجاح. التوقيع الفعلي لم يُفعّل بعد."
+ },
+ en:{
+  title:"Sign Your Apps Easily",
+  description:"Select your IPA file, certificate and provisioning profile.",
+  ipaLabel:"📁 IPA File",
+  certLabel:"🔐 Signing Certificate P12",
+  profileLabel:"📄 Provisioning Profile",
+  password:"Certificate Password",
+  sign:"Prepare Files",
+  notice:"This is an initial interface only. Files are not uploaded or signed yet. Keep your certificate and password private.",
+  missing:"Please select all three files and enter the password.",
+  ready:"Files selected successfully. Actual signing is not enabled yet."
+ }
+};
+
+function changeLang(){
+ const lang=document.getElementById("language").value;
+ const t=translations[lang];
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.getElementById("title").textContent=t.title;
+ document.getElementById("description").textContent=t.description;
+ document.getElementById("ipaLabel").textContent=t.ipaLabel;
+ document.getElementById("certLabel").textContent=t.certLabel;
+ document.getElementById("profileLabel").textContent=t.profileLabel;
+ document.getElementById("password").placeholder=t.password;
+ document.getElementById("sign").textContent=t.sign;
+ document.getElementById("notice").textContent=t.notice;
+}
+
+function prepare(){
+ const lang=document.getElementById("language").value;
+ const t=translations[lang];
+ const ipa=document.getElementById("ipa").files[0];
+ const cert=document.getElementById("cert").files[0];
+ const profile=document.getElementById("profile").files[0];
+ const password=document.getElementById("password").value;
+ const status=document.getElementById("status");
+
+ if(!ipa||!cert||!profile||!password){
+  status.textContent=t.missing;
+  return;
+ }
+ status.textContent=t.ready;
+}
+</script>
+</body>
+</html>
